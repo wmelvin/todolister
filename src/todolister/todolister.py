@@ -652,7 +652,7 @@ def get_output_filename(args_filename, date_time, desired_suffix):
     p = Path(args_filename).expanduser().resolve()
 
     if date_time is not None:
-        p = Path("{0}_{1}".format(p.with_suffix(""), date_time.strftime("%Y%m%d_%H%M%S")))
+        p = p.with_name(f"{p.stem}_{date_time:%Y%m%d_%H%M%S}{desired_suffix}")
 
     s = str(p) if p.suffix.lower() == desired_suffix else str(p.with_suffix(desired_suffix))
 

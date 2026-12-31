@@ -537,6 +537,23 @@ def test_creates_text_output(tmp_path):
     assert Path(wo_suffix).with_suffix(".txt").exists()
 
 
+def test_timestamped_text_output_keeps_dotted_stem(tmp_path):
+    reload(todolister)
+    (tmp_path / "notes.txt").write_text("[ ] Review report")
+    output = tmp_path / "work.notes.html"
+    existing = tmp_path / "work.txt"
+    existing.write_text("Keep this file")
+
+    result = todolister.main(
+        [str(tmp_path), "--no-browser", "--output-file", str(output), "--text-file-dt"]
+    )
+
+    assert result == 0
+    stamp = todolister.run_dt.strftime("%Y%m%d_%H%M%S")
+    assert "Review report" in (tmp_path / f"work.notes_{stamp}.txt").read_text()
+    assert existing.read_text() == "Keep this file"
+
+
 def test_scenario(tmp_path):
     reload(todolister)
     assert len(todolister.file_list) == 0
